@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JEE Warrior">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0a2e">
+    <meta name="description" content="JEE Daily Routine Tracker - Prayas Batch 2026">
+    <title>JEE Warrior</title>
+
+    <!-- PWA Icon Generation -->
+    <link rel="apple-touch-icon" id="appIcon">
+    <link rel="icon" type="image/png" id="favicon">
+
+    <style>
+        :root {
+            --bg: #05051a;
+            --card: rgba(255,255,255,0.05);
+            --card2: rgba(255,255,255,0.08);
+            --border: rgba(255,255,255,0.08);
+            --text: #ffffff;
+            --muted: #8888aa;
+            --primary: #6c5ce7;
+            --secondary: #00cec9;
+            --accent: #fdcb6e;
+            --danger: #ff6b6b;
+            --success: #00b894;
+            --physics: #74b9ff;
+            --chem: #55efc4;
+            --maths: #ffeaa7;
+            --navH: 65px;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            padding-bottom: calc(var(--navH) + 25px);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ===== SAFE AREAS ===== */
+        @supports (padding-top: env(safe-area-inset-top)) {
+            .app-bar { padding-top: calc(12px + env(safe-area-inset-top)); }
+            .bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 0; height: 0; }
+
+        /* ===== APP BAR ===== */
+        .app-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5,5,26,0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 12px 18px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .app-bar h1 {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--accent), var(--danger), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .bar-btns { display: flex; gap: 8px; }
+
+        .bar-btn {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+
+        .bar-btn:active { transform: scale(0.9); background: var(--primary); }
+
+        /* ===== CONTENT ===== */
+        .content { padding: 14px 16px; }
+
+        /* ===== SCREENS ===== */
+        .scr { display: none; }
+        .scr.on { display: block; animation: fadeUp 0.25s ease; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== CARDS ===== */
+        .crd {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .crd-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== DATE HERO ===== */
+        .hero {
+            background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(0,206,201,0.12));
+            border: 1px solid rgba(108,92,231,0.2);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .hero .date { font-size: 0.8rem; color: var(--muted); }
+        .hero .day {
+            font-size: 1.6rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--physics), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero .muscle { font-size: 0.85rem; color: var(--danger); font-weight: 600; margin-top: 4px; }
+
+        .streak-box {
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            margin-top: 12px; padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .streak-num { font-size: 2rem; font-weight: 900; color: var(--accent); }
+
+        /* ===== STATS SCROLL ===== */
+        .stats {
+            display: flex; gap: 8px; overflow-x: auto;
+            padding-bottom: 8px; margin-bottom: 14px;
+        }
+
+        .st {
+            flex-shrink: 0;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 12px 14px;
+            min-width: 100px; text-align: center;
+        }
+
+        .st .v { font-size: 1.3rem; font-weight: 800; }
+        .st .l { font-size: 0.65rem; color: var(--muted); margin-top: 3px; }
+
+        /* ===== QUOTE ===== */
+        .quote {
+            background: linear-gradient(135deg, rgba(253,203,110,0.08), rgba(255,107,107,0.08));
+            border: 1px solid rgba(253,203,110,0.15);
+            border-radius: 14px; padding: 16px; text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .quote .qt { font-size: 0.85rem; font-style: italic; color: var(--accent); line-height: 1.5; }
+        .quote .qa { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+
+        /* ===== WATER ===== */
+        .water-row {
+            display: flex; gap: 6px; justify-content: center;
+            padding: 8px 0; flex-wrap: wrap;
+        }
+
+        .wdrop {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            border: 2px solid rgba(116,185,255,0.25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; cursor: pointer; transition: 0.2s;
+        }
+
+        .wdrop.on {
+            background: rgba(116,185,255,0.2);
+            border-color: var(--physics);
+            box-shadow: 0 0 8px rgba(116,185,255,0.25);
+        }
+
+        .wdrop:active { transform: scale(0.85); }
+
+        /* ===== TASKS ===== */
+        .task {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .task:last-child { border-bottom: none; }
+
+        .tchk {
+            width: 22px; height: 22px; border-radius: 7px;
+            border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; cursor: pointer; transition: 0.2s;
+            flex-shrink: 0; color: transparent;
+        }
+
+        .tchk.on { background: var(--success); border-color: var(--success); color: #fff; }
+        .tchk:active { transform: scale(0.8); }
+
+        .tinfo { flex: 1; min-width: 0; }
+        .ttime { font-size: 0.65rem; color: var(--primary); font-weight: 600; }
+        .tname { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tdesc { font-size: 0.7rem; color: var(--muted); }
+
+        .task.done .tname { text-decoration: line-through; opacity: 0.4; }
+
+        .tdur {
+            font-size: 0.65rem; color: var(--secondary); font-weight: 600;
+            background: rgba(0,206,201,0.1);
+            padding: 3px 8px; border-radius: 20px; flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .tag {
+            display: inline-block; padding: 2px 7px; border-radius: 10px;
+            font-size: 0.6rem; font-weight: 700; margin-left: 4px;
+        }
+
+        .tag-p { background: rgba(116,185,255,0.12); color: var(--physics); }
+        .tag-c { background: rgba(85,239,196,0.12); color: var(--chem); }
+        .tag-m { background: rgba(255,234,167,0.12); color: var(--maths); }
+
+        /* ===== COUNTER ===== */
+        .counter {
+            display: flex; align-items: center; justify-content: center;
+            gap: 20px; padding: 12px;
+        }
+
+        .cbtn {
+            width: 44px; height: 44px; border-radius: 50%;
+            border: 2px solid var(--primary); background: transparent;
+            color: var(--primary); font-size: 1.5rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+
+        .cbtn:active { background: var(--primary); color: #fff; transform: scale(0.9); }
+
+        .cval { font-size: 2.5rem; font-weight: 800; min-width: 60px; text-align: center; }
+
+        /* ===== NOTES ===== */
+        .ntxt {
+            width: 100%; min-height: 100px; padding: 12px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 12px; color: var(--text);
+            font-size: 0.85rem; resize: vertical; font-family: inherit;
+        }
+
+        .ntxt::placeholder { color: rgba(255,255,255,0.2); }
+        .ntxt:focus { outline: none; border-color: var(--primary); }
+
+        /* ===== ACTION BTNS ===== */
+        .abtn {
+            width: 100%; padding: 14px; border-radius: 14px;
+            border: none; font-size: 0.95rem; font-weight: 700;
+            cursor: pointer; margin-bottom: 8px; transition: 0.2s;
+        }
+
+        .abtn:active { transform: scale(0.97); }
+        .abtn-g { background: var(--success); color: #fff; }
+        .abtn-r { background: var(--danger); color: #fff; }
+        .abtn-o { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+        /* ===== GYM ===== */
+        .gtabs {
+            display: flex; gap: 5px; overflow-x: auto;
+            padding-bottom: 8px; margin-bottom: 8px;
+        }
+
+        .gtab {
+            flex-shrink: 0; padding: 7px 14px; border-radius: 18px;
+            font-size: 0.7rem; font-weight: 600;
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--muted); cursor: pointer;
+        }
+
+        .gtab.on { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .gtab:active { transform: scale(0.93); }
+
+        .exrow {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .exnum {
+            width: 24px; height: 24px; border-radius: 50%;
+            background: var(--danger); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .exname { flex: 1; font-size: 0.8rem; }
+
+        .exinp {
+            width: 40px; padding: 5px 3px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border);
+            border-radius: 6px; color: var(--text);
+            text-align: center; font-size: 0.7rem;
+        }
+
+        .exinp::placeholder { color: rgba(255,255,255,0.2); font-size: 0.6rem; }
+        .exinp:focus { outline: none; border-color: var(--danger); }
+
+        /* ===== LECTURES ===== */
+        .mtabs {
+            display: flex; gap: 5px; overflow-x: auto;
+            padding-bottom: 8px; margin-bottom: 8px;
+        }
+
+        .mtab {
+            flex-shrink: 0; padding: 7px 14px; border-radius: 18px;
+            font-size: 0.7rem; font-weight: 600;
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--muted); cursor: pointer;
+        }
+
+        .mtab.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .mtab:active { transform: scale(0.93); }
+
+        .lec {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px; margin-bottom: 6px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .ldate { text-align: center; min-width: 38px; }
+        .ldate .ld { font-size: 1.2rem; font-weight: 800; }
+        .ldate .ln { font-size: 0.55rem; color: var(--muted); }
+
+        .linfo { flex: 1; min-width: 0; }
+        .ltopic { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .lstatus {
+            width: 30px; height: 30px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; cursor: pointer; flex-shrink: 0;
+        }
+
+        .lstatus.p { background: rgba(136,136,170,0.1); }
+        .lstatus.d { background: rgba(0,184,148,0.15); }
+        .lstatus:active { transform: scale(0.8); }
+
+        /* ===== CALENDAR ===== */
+        .calh {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 3px; margin-bottom: 3px;
+        }
+
+        .calh div { text-align: center; font-size: 0.65rem; font-weight: 600; color: var(--muted); padding: 6px 0; }
+
+        .calb {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+        }
+
+        .cday {
+            aspect-ratio: 1; border-radius: 10px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 0.8rem; font-weight: 600;
+            cursor: pointer; background: var(--card);
+            border: 1px solid transparent; transition: 0.2s;
+        }
+
+        .cday.empty { background: transparent; cursor: default; }
+        .cday.today { border-color: var(--primary); box-shadow: 0 0 10px rgba(108,92,231,0.25); }
+        .cday.comp { background: rgba(0,184,148,0.12); border-color: rgba(0,184,148,0.25); }
+        .cday.part { background: rgba(253,203,110,0.12); border-color: rgba(253,203,110,0.25); }
+        .cday:active:not(.empty) { transform: scale(0.88); }
+        .cday .ci { font-size: 0.45rem; margin-top: 1px; }
+
+        /* ===== TIMER ===== */
+        .tdisp {
+            font-size: 3.5rem; font-weight: 200;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            text-align: center; padding: 25px 0;
+            background: linear-gradient(135deg, var(--accent), var(--danger));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .tinput {
+            width: 100%; padding: 10px 14px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; color: var(--text); font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .tinput::placeholder { color: var(--muted); }
+        .tinput:focus { outline: none; border-color: var(--primary); }
+
+        .tbtns { display: flex; gap: 10px; justify-content: center; margin-bottom: 15px; }
+
+        .tbtn {
+            width: 52px; height: 52px; border-radius: 50%;
+            border: none; font-size: 1.2rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .tbtn:active { transform: scale(0.85); }
+        .tbtn.go { background: var(--success); color: #fff; }
+        .tbtn.pa { background: var(--accent); color: var(--bg); }
+        .tbtn.st { background: var(--danger); color: #fff; }
+
+        .presets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 15px; }
+
+        .pre {
+            padding: 6px 14px; border-radius: 18px;
+            border: 1px solid var(--border); background: var(--card);
+            color: var(--text); font-size: 0.75rem; cursor: pointer;
+        }
+
+        .pre:active { transform: scale(0.9); background: var(--primary); }
+
+        .sess {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px; background: var(--card); border-radius: 10px;
+            margin-bottom: 5px;
+        }
+
+        .snum {
+            width: 26px; height: 26px; border-radius: 7px;
+            background: var(--primary); display: flex;
+            align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .sinfo { flex: 1; }
+        .ssub { font-size: 0.8rem; font-weight: 600; }
+        .stm { font-size: 0.65rem; color: var(--muted); }
+        .sdur { font-size: 0.8rem; font-weight: 700; color: var(--secondary); flex-shrink: 0; }
+
+        /* ===== PROGRESS ===== */
+        .pgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+        .pcard {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px; text-align: center;
+        }
+
+        .pcard h4 { font-size: 0.75rem; margin-bottom: 8px; }
+
+        .pring { position: relative; width: 80px; height: 80px; margin: 0 auto 8px; }
+        .pring svg { transform: rotate(-90deg); }
+        .pring circle { fill: none; stroke-width: 5; }
+        .pring .rbg { stroke: rgba(255,255,255,0.06); }
+        .pring .rfill { stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+
+        .pcenter {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            font-size: 1rem; font-weight: 800;
+        }
+
+        .plbl { font-size: 0.65rem; color: var(--muted); }
+
+        .barchart {
+            display: flex; align-items: flex-end; justify-content: space-around;
+            height: 120px; padding: 8px; background: var(--card); border-radius: 12px;
+        }
+
+        .barw { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+        .bar {
+            width: 22px; border-radius: 4px 4px 0 0;
+            transition: height 0.8s ease; min-height: 3px;
+        }
+
+        .barl { font-size: 0.55rem; color: var(--muted); }
+        .barv { font-size: 0.55rem; font-weight: 700; }
+
+        /* ===== CHAPTERS ===== */
+        .ch {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .chnum { font-size: 0.65rem; font-weight: 700; color: var(--muted); min-width: 24px; }
+        .chname { flex: 1; font-size: 0.78rem; }
+
+        .chst {
+            padding: 3px 8px; border-radius: 12px;
+            font-size: 0.6rem; font-weight: 600; cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chst.ns { background: rgba(136,136,170,0.1); color: var(--muted); }
+        .chst.ip { background: rgba(108,92,231,0.12); color: var(--primary); }
+        .chst.dn { background: rgba(0,184,148,0.12); color: var(--success); }
+        .chst.rv { background: rgba(253,203,110,0.12); color: var(--accent); }
+        .chst:active { transform: scale(0.9); }
+
+        .btabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+
+        .btab {
+            flex-shrink: 0; padding: 7px 12px; border-radius: 18px;
+            font-size: 0.7rem; font-weight: 600;
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--muted); cursor: pointer;
+        }
+
+        .btab.on { background: var(--secondary); color: var(--bg); border-color: var(--secondary); }
+        .btab:active { transform: scale(0.93); }
+
+        .bpan { display: none; }
+        .bpan.on { display: block; animation: fadeUp 0.2s ease; }
+
+        /* ===== DPP ===== */
+        .dppr {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px; background: var(--card); border-radius: 10px;
+            margin-bottom: 5px;
+        }
+
+        .dppd { font-size: 0.75rem; font-weight: 700; min-width: 42px; }
+        .dpps { flex: 1; display: flex; gap: 5px; }
+
+        .dppc {
+            width: 22px; height: 22px; border-radius: 5px;
+            border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.55rem; font-weight: 700; cursor: pointer;
+        }
+
+        .dppc.p { border-color: rgba(116,185,255,0.3); color: var(--physics); }
+        .dppc.c { border-color: rgba(85,239,196,0.3); color: var(--chem); }
+        .dppc.m { border-color: rgba(255,234,167,0.3); color: var(--maths); }
+
+        .dppc.on.p { background: var(--physics); color: var(--bg); }
+        .dppc.on.c { background: var(--chem); color: var(--bg); }
+        .dppc.on.m { background: var(--maths); color: var(--bg); }
+
+        .dppc:active { transform: scale(0.8); }
+
+        .dppi {
+            width: 40px; padding: 3px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border); border-radius: 6px;
+            color: var(--text); text-align: center; font-size: 0.7rem;
+        }
+
+        .dppi:focus { outline: none; border-color: var(--primary); }
+
+        /* ===== SECTION LABEL ===== */
+        .slbl {
+            font-size: 0.7rem; font-weight: 700; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.8px;
+            margin: 16px 0 8px 2px;
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: var(--navH);
+            background: rgba(5,5,26,0.95);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 100;
+        }
+
+        .ni {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 3px; cursor: pointer; padding: 6px 8px;
+            border-radius: 10px; position: relative;
+        }
+
+        .ni .ico { font-size: 1.15rem; }
+        .ni .lbl { font-size: 0.55rem; font-weight: 600; color: var(--muted); }
+        .ni.on .lbl { color: var(--primary); }
+
+        .ni.on::before {
+            content: ''; position: absolute; top: -1px;
+            left: 50%; transform: translateX(-50%);
+            width: 24px; height: 2px;
+            background: var(--primary); border-radius: 0 0 2px 2px;
+        }
+
+        .ni:active { transform: scale(0.88); }
+
+        /* ===== FAB ===== */
+        .fab {
+            position: fixed;
+            bottom: calc(var(--navH) + 12px); right: 14px;
+            width: 50px; height: 50px; border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff; border: none; font-size: 1.3rem;
+            box-shadow: 0 4px 16px rgba(108,92,231,0.35);
+            z-index: 99; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .fab:active { transform: scale(0.88) rotate(45deg); }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 200;
+            justify-content: center; align-items: flex-end;
+        }
+
+        .modal.on { display: flex; }
+
+        .msheet {
+            background: #0d0d30; border-radius: 20px 20px 0 0;
+            padding: 18px; width: 100%; max-height: 75vh;
+            overflow-y: auto; animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .mhandle { width: 36px; height: 3px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+        .mtitle { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+
+        .igrp { margin-bottom: 14px; }
+        .igrp label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+        .ifield {
+            width: 100%; padding: 10px 14px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; color: var(--text); font-size: 0.85rem;
+            -webkit-appearance: none; appearance: none;
+        }
+
+        .ifield:focus { outline: none; border-color: var(--primary); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed; top: 70px; left: 50%;
+            transform: translateX(-50%) translateY(-15px);
+            background: var(--success); color: #fff;
+            padding: 10px 22px; border-radius: 12px;
+            font-size: 0.82rem; font-weight: 600;
+            z-index: 300; opacity: 0; transition: 0.3s;
+            pointer-events: none;
+            box-shadow: 0 4px 15px rgba(0,184,148,0.35);
+        }
+
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ===== INSTALL CARD ===== */
+        .inst-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 16px; padding: 14px; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .inst-card .itxt { flex: 1; }
+        .inst-card h4 { font-size: 0.85rem; }
+        .inst-card p { font-size: 0.7rem; opacity: 0.85; }
+
+        .ibtn {
+            padding: 7px 16px; background: #fff; color: var(--primary);
+            border: none; border-radius: 8px; font-weight: 700;
+            font-size: 0.8rem; cursor: pointer;
+        }
+
+        .ibtn:active { transform: scale(0.9); }
+
+        .xbtn { background: none; border: none; color: #fff; font-size: 1.1rem; cursor: pointer; opacity: 0.7; }
+
+        /* ===== TOGGLE ===== */
+        .stg {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .stg span { font-size: 0.85rem; }
+
+        .tgl {
+            width: 44px; height: 24px; border-radius: 12px;
+            background: var(--card); border: 1px solid var(--border);
+            position: relative; cursor: pointer; transition: 0.3s;
+        }
+
+        .tgl.on { background: var(--primary); border-color: var(--primary); }
+
+        .tgl::after {
+            content: ''; width: 18px; height: 18px; border-radius: 50%;
+            background: #fff; position: absolute; top: 2px; left: 2px;
+            transition: 0.3s;
+        }
+
+        .tgl.on::after { left: 22px; }
+    </style>
+</head>
+<body>
+
+<!-- App Bar -->
+<div class="app-bar">
+    <h1>🎯 JEE Warrior</h1>
+    <div class="bar-btns">
+        <button class="bar-btn" onclick="openModal('settingsM')">⚙️</button>
+        <button class="bar-btn" onclick="toast('🔔 No new alerts')">🔔</button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastEl"></div>
+
+<div class="content">
+
+    <!-- ====== HOME ====== -->
+    <div class="scr on" id="s-home">
+
+        <div class="inst-card" id="instCard">
+            <div class="itxt"><h4>📱 Install as App</h4><p>Tap below for home screen</p></div>
+            <button class="ibtn" onclick="doInstall()">Install</button>
+            <button class="xbtn" onclick="this.parentElement.style.display='none'">×</button>
+        </div>
+
+        <div class="hero">
+            <div class="date" id="hDate"></div>
+            <div class="day" id="hDay"></div>
+            <div class="muscle" id="hMuscle"></div>
+            <div class="streak-box">
+                <span>🔥</span>
+                <span class="streak-num" id="hStreak">0</span>
+                <span>🔥</span>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="st"><div class="v" style="color:var(--physics)" id="hStudy">0h</div><div class="l">Study Hrs</div></div>
+            <div class="st"><div class="v" style="color:var(--success)" id="hTasks">0/0</div><div class="l">Tasks</div></div>
+            <div class="st"><div class="v" style="color:var(--danger)" id="hProbs">0</div><div class="l">Problems</div></div>
+            <div class="st"><div class="v" style="color:var(--accent)" id="hJEE">0</div><div class="l">Days JEE</div></div>
+            <div class="st"><div class="v" style="color:var(--primary)" id="hLecs">0</div><div class="l">Lectures</div></div>
+            <div class="st"><div class="v" style="color:var(--danger)" id="hGym">0</div><div class="l">Gym</div></div>
+        </div>
+
+        <div class="quote">
+            <div class="qt" id="hQuote">"Push yourself, no one else will."</div>
+            <div class="qa" id="hQA">- Unknown</div>
+        </div>
+
+        <div class="crd">
+            <div class="crd-title">💧 Water</div>
+            <div class="water-row" id="waterR"></div>
+            <div style="text-align:center;font-size:0.7rem;color:var(--muted)"><span id="wCnt">0</span>/8</div>
+        </div>
+
+        <div class="slbl">🌅 Morning</div>
+        <div class="crd" id="mornC"></div>
+
+        <div class="slbl">📚 Study</div>
+        <div class="crd" id="studyC"></div>
+
+        <div class="slbl">🌙 Evening</div>
+        <div class="crd" id="eveC"></div>
+
+        <div class="crd">
+            <div class="crd-title">🧮 Problems Solved</div>
+            <div class="counter">
+                <button class="cbtn" onclick="adjProb(-1)">−</button>
+                <div class="cval" id="probV">0</div>
+                <button class="cbtn" onclick="adjProb(1)">+</button>
+            </div>
+        </div>
+
+        <div class="crd">
+            <div class="crd-title">📝 Notes</div>
+            <textarea class="ntxt" id="dNotes" placeholder="Important notes, formulas, doubts..."></textarea>
+        </div>
+
+        <button class="abtn abtn-g" onclick="saveDay()">💾 Save Progress</button>
+        <button class="abtn abtn-o" onclick="resetDay()">🔄 Reset</button>
+    </div>
+
+    <!-- ====== STUDY ====== -->
+    <div class="scr" id="s-study">
+        <div class="slbl">📚 Book Tracker</div>
+        <div class="btabs">
+            <button class="btab on" onclick="showBP('hcv',this)">📘 HC Verma</button>
+            <button class="btab" onclick="showBP('msc',this)">📗 MS Chauhan</button>
+            <button class="btab" onclick="showBP('nav',this)">📕 N Avasthi</button>
+            <button class="btab" onclick="showBP('dpp',this)">📝 DPP</button>
+        </div>
+        <div class="bpan on" id="bp-hcv"><div class="crd"><div class="crd-title" style="color:var(--physics)">📘 HC Verma</div><div style="font-size:0.7rem;color:var(--muted);margin-bottom:10px">Progress: <span id="hcvP" style="color:var(--success)">0/47</span></div><div id="hcvL"></div></div></div>
+        <div class="bpan" id="bp-msc"><div class="crd"><div class="crd-title" style="color:var(--chem)">📗 MS Chauhan</div><div style="font-size:0.7rem;color:var(--muted);margin-bottom:10px">Progress: <span id="mscP" style="color:var(--success)">0/30</span></div><div id="mscL"></div></div></div>
+        <div class="bpan" id="bp-nav"><div class="crd"><div class="crd-title" style="color:var(--danger)">📕 N Avasthi</div><div style="font-size:0.7rem;color:var(--muted);margin-bottom:10px">Progress: <span id="navP" style="color:var(--success)">0/25</span></div><div id="navL"></div></div></div>
+        <div class="bpan" id="bp-dpp"><div class="crd"><div class="crd-title" style="color:var(--primary)">📝 DPP</div><div style="display:flex;gap:6px;margin-bottom:10px;font-size:0.65rem"><span style="color:var(--physics)">🔵P</span><span style="color:var(--chem)">🟢C</span><span style="color:var(--maths)">🟡M</span></div><div id="dppL"></div></div></div>
+    </div>
+
+    <!-- ====== GYM ====== -->
+    <div class="scr" id="s-gym">
+        <div class="slbl">🏋️ Gym Tracker</div>
+        <div class="gtabs" id="gymTabs"></div>
+        <div class="crd" id="gymC"></div>
+        <button class="abtn abtn-r" onclick="saveGym()">💾 Save Gym</button>
+    </div>
+
+    <!-- ====== LECTURES ====== -->
+    <div class="scr" id="s-lec">
+        <div class="slbl">🎥 Prayas Batch (Jul-Dec 2026)</div>
+        <div class="stats" style="margin-bottom:10px">
+            <div class="st"><div class="v" style="color:var(--physics)" id="lT">0</div><div class="l">Total</div></div>
+            <div class="st"><div class="v" style="color:var(--success)" id="lD">0</div><div class="l">Done</div></div>
+            <div class="st"><div class="v" style="color:var(--danger)" id="lP">0</div><div class="l">Pending</div></div>
+            <div class="st"><div class="v" style="color:var(--accent)" id="lPc">0%</div><div class="l">Complete</div></div>
+        </div>
+        <div class="mtabs" id="lecTabs"></div>
+        <div id="lecL"></div>
+    </div>
+
+    <!-- ====== TIMER ====== -->
+    <div class="scr" id="s-timer">
+        <div class="slbl">⏱️ Study Timer</div>
+        <div class="crd">
+            <input type="text" class="tinput" id="tSub" placeholder="What are you studying?">
+            <div class="tdisp" id="tDisp">00:00:00</div>
+            <div class="tbtns">
+                <button class="tbtn go" onclick="timerStart()">▶</button>
+                <button class="tbtn pa" onclick="timerPause()">⏸</button>
+                <button class="tbtn st" onclick="timerStop()">⏹</button>
+            </div>
+            <div class="presets">
+                <button class="pre" onclick="timerSet(25)">🍅 25m</button>
+                <button class="pre" onclick="timerSet(45)">📖 45m</button>
+                <button class="pre" onclick="timerSet(60)">🔥 60m</button>
+                <button class="pre" onclick="timerSet(120)">⚡ 2h</button>
+            </div>
+            <div style="text-align:center;font-size:0.8rem;color:var(--muted)">
+                Today: <span style="color:var(--success);font-weight:700" id="tTotal">0h 0m</span>
+            </div>
+        </div>
+        <div class="slbl">📋 Sessions</div>
+        <div id="sessL"><div class="crd" style="text-align:center;color:var(--muted);font-size:0.8rem">No sessions yet</div></div>
+    </div>
+
+    <!-- ====== CALENDAR ====== -->
+    <div class="scr" id="s-cal">
+        <div class="slbl">📅 Calendar 2026</div>
+        <div class="mtabs" id="calTabs"></div>
+        <div class="crd">
+            <div class="calh"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+            <div class="calb" id="calB"></div>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center;font-size:0.7rem;margin-top:10px;color:var(--muted)"><span>⬜ Pending</span><span>⚡ Partial</span><span>✅ Done</span></div>
+    </div>
+
+    <!-- ====== PROGRESS ====== -->
+    <div class="scr" id="s-prog">
+        <div class="slbl">📊 Progress</div>
+        <div class="pgrid" id="progGrid"></div>
+        <div class="slbl" style="margin-top:14px">📈 Weekly Hours</div>
+        <div class="crd"><div class="barchart" id="barC"></div></div>
+    </div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openModal('qaM')">+</button>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+    <div class="ni on" onclick="go('home',this)"><span class="ico">🏠</span><span class="lbl">Home</span></div>
+    <div class="ni" onclick="go('study',this)"><span class="ico">📚</span><span class="lbl">Study</span></div>
+    <div class="ni" onclick="go('gym',this)"><span class="ico">🏋️</span><span class="lbl">Gym</span></div>
+    <div class="ni" onclick="go('lec',this)"><span class="ico">🎥</span><span class="lbl">Lecture</span></div>
+    <div class="ni" onclick="go('timer',this)"><span class="ico">⏱️</span><span class="lbl">Timer</span></div>
+    <div class="ni" onclick="go('cal',this)"><span class="ico">📅</span><span class="lbl">Calendar</span></div>
+    <div class="ni" onclick="go('prog',this)"><span class="ico">📊</span><span class="lbl">Progress</span></div>
+</nav>
+
+<!-- Quick Add Modal -->
+<div class="modal" id="qaM">
+    <div class="msheet">
+        <div class="mhandle"></div>
+        <div class="mtitle">⚡ Quick Add</div>
+        <div class="igrp"><label>Type</label><select class="ifield" id="qaT"><option value="study">📚 Study</option><option value="problem">📝 Problems</option><option value="lecture">🎥 Lecture</option></select></div>
+        <div class="igrp"><label>Subject</label><select class="ifield" id="qaS"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+        <div class="igrp"><label>Details</label><input class="ifield" id="qaD" placeholder="What did you do?"></div>
+        <div class="igrp"><label>Duration/Count</label><input type="number" class="ifield" id="qaV" placeholder="Minutes or count"></div>
+        <button class="abtn abtn-g" onclick="saveQA()">✅ Save</button>
+        <button class="abtn abtn-o" onclick="closeModal('qaM')">Cancel</button>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal" id="settingsM">
+    <div class="msheet">
+        <div class="mhandle"></div>
+        <div class="mtitle">⚙️ Settings</div>
+        <div class="stg"><span>🔔 Reminders</span><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="stg"><span>🌙 Dark Mode</span><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="stg"><span>🔊 Timer Sound</span><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+        <button class="abtn abtn-r" onclick="if(confirm('Delete ALL data?')){localStorage.clear();location.reload()}" style="margin-top:18px">🗑️ Clear All Data</button>
+        <button class="abtn abtn-o" onclick="closeModal('settingsM')">Close</button>
+        <div style="text-align:center;margin-top:15px;font-size:0.7rem;color:var(--muted)">JEE Warrior v2.0 • Prayas 2026<br>Made with ❤️</div>
+    </div>
+</div>
+
+<script>
+// ===== DATA =====
+const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MM={0:'😴 Rest',1:'💪 Chest',2:'🔙 Back',3:'💪 Arms',4:'🎯 Abs/Forearms',5:'🏔️ Shoulders',6:'🦵 Legs'};
+
+const Q=[
+    {t:"Success is not final, failure is not fatal.",a:"Churchill"},
+    {t:"The only way to do great work is to love what you do.",a:"Steve Jobs"},
+    {t:"Hard work beats talent when talent doesn't work hard.",a:"Tim Notke"},
+    {t:"Push yourself because no one else will.",a:"Unknown"},
+    {t:"Dream it. Wish it. Do it.",a:"Unknown"},
+    {t:"Great things never come from comfort zones.",a:"Unknown"},
+    {t:"Believe you can and you're halfway there.",a:"Roosevelt"},
+    {t:"Don't watch the clock; do what it does.",a:"Sam Levenson"},
+    {t:"Kuch paane ke liye kuch khona padta hai.",a:"JEE Warrior"},
+    {t:"It does not matter how slowly you go as long as you don't stop.",a:"Confucius"}
+];
+
+const HCV=["Introduction to Physics","Physics and Mathematics","Kinematics","The Forces","Newton's Laws","Friction","Circular Motion","Work and Energy","Centre of Mass","Rotational Mechanics","Gravitation","SHM","Fluid Mechanics","Mechanical Properties","Waves on String","Sound Waves","Light Waves","Geometrical Optics","Optical Instruments","Dispersion","Speed of Light","Photometry","Heat and Temperature","KTG","Calorimetry","Laws of Thermodynamics","Heat Capacities","Heat Transfer","Electric Field","Gauss's Law","Capacitors","Current in Conductors","Thermal Effects","Magnetic Field","Mag Field by Current","Permanent Magnets","Magnetic Properties","EMI","AC","EM Waves","Current through Gases","Photoelectric Effect","Bohr's Model","X-rays","Semiconductors","The Nucleus","Relativity"];
+
+const MSC=["GOC","Isomerism","Reactive Intermediates","Alkanes","Alkenes","Alkynes","Aromatic HC","Halogenation","Alcohols & Ethers","Aldehydes & Ketones","Carboxylic Acids","Amines","Phenols","Polymers","Biomolecules","Env Chemistry","Named Reactions","Grignard","Elimination","Substitution","Oxidation Reduction","Rearrangement","Stereochemistry","Practical Org Chem","Level 1","Level 2","Level 3","PYQ","Advanced","Comprehensive"];
+
+const NAV=["Mole Concept","Atomic Structure","Chemical Bonding","Gaseous State","Thermodynamics","Thermochemistry","Chemical Equilibrium","Ionic Equilibrium","Electrochemistry","Chemical Kinetics","Nuclear Chemistry","Surface Chemistry","Solutions","Solid State","Redox","Equivalent Concept","Stoichiometry","Volumetric Analysis","Salt Analysis","Coordination","Metallurgy","S-Block","P-Block","D & F Block","Qualitative Analysis"];
+
+const GYM=[
+    {n:"Monday - CHEST 💪",ex:["Barbell Flat Bench Press","Incline Barbell Bench Press","PEC Deck Fly Machine","High Cable Chest Fly","Incline Dumbbell Fly"]},
+    {n:"Tuesday - BACK 🔙",ex:["Wide Grip Lat Pulldown","Close Grip Lat Pulldown","Cable Row","Barbell Bent-Over Row","Hyperextension"]},
+    {n:"Wednesday - ARMS 💪",ex:["Bicep Curl","Incline Bicep Curl","Hammer Curl","Tricep Push-down","Seated Tricep Extension","Close Grip Bench Press"]},
+    {n:"Thursday - ABS 🎯",ex:["Crunches","Vertical Leg Raises","Heel Touches","Plank","Reverse Wrist Curl","Wrist Curl"]},
+    {n:"Friday - SHOULDERS 🏔️",ex:["DB Shoulder Press","Lateral Raise","Front Raise","Reverse Fly","Shrugs"]},
+    {n:"Saturday - LEGS 🦵",ex:["Smith Squat","Leg Press","Leg Extension","Lying Leg Curls","Calf Raises"]},
+    {n:"Sunday - REST 😴",ex:[]}
+];
+
+const LT={
+    physics:["Math Tools","Units & Dimensions","Motion 1D","Motion 2D","Newton's Laws I","Newton's Laws II","Friction","WEP I","WEP II","Circular Motion","COM I","COM II","Rotation I","Rotation II","Rotation III","Gravitation I","Gravitation II","Mech Properties","Fluids I","Fluids II","SHM I","SHM II","Waves I","Waves II","Thermal I","Thermal II","KTG I","KTG II","Heat Transfer","Electrostatics I","Electrostatics II","Electrostatics III","Capacitance I","Capacitance II","Current Elec I","Current Elec II","Current Elec III","Mag Effects I","Mag Effects II","Mag Effects III","EMI I","EMI II","AC Circuits","EM Waves","Ray Optics I","Ray Optics II","Ray Optics III","Wave Optics I","Wave Optics II","Modern Physics I","Modern Physics II","Semiconductor I","Semiconductor II"],
+    chemistry:["Basic Concepts","Atomic Str I","Atomic Str II","Bonding I","Bonding II","Bonding III","Gaseous State","Thermo I","Thermo II","Chem Eq I","Chem Eq II","Ionic Eq I","Ionic Eq II","Redox","Electrochem I","Electrochem II","Kinetics I","Kinetics II","Solutions I","Solutions II","Solid State I","Solid State II","Surface Chem","GOC I","GOC II","GOC III","Isomerism I","Isomerism II","HC I","HC II","Alkyl Halides","Alcohols I","Alcohols II","Ald & Ket I","Ald & Ket II","Carboxylic Acids","Amines","Bio & Poly","S-Block","P-Block I","P-Block II","P-Block III","D-Block I","D-Block II","Coordination I","Coordination II","Metallurgy","Salt Analysis","Env Chemistry"],
+    maths:["Sets","Complex Num I","Complex Num II","Quadratic I","Quadratic II","Sequences I","Sequences II","Binomial I","Binomial II","P&C I","P&C II","Trig I","Trig II","Trig III","Trig Equations","Triangle Props","Lines I","Lines II","Circles I","Circles II","Circles III","Parabola I","Parabola II","Ellipse I","Ellipse II","Hyperbola","Functions I","Functions II","Limits I","Limits II","Continuity","Differentiation","AOD I","AOD II","AOD III","Indef Int I","Indef Int II","Def Int I","Def Int II","Area Under Curves","Diff Eq I","Diff Eq II","Vectors I","Vectors II","3D Geo I","3D Geo II","Matrices I","Matrices II","Determinants","Probability I","Probability II","Statistics","Math Reasoning"]
+};
+
+// ===== STATE =====
+let probCnt=0, tInt=null, tSec=0, isCd=false, sessCnt=0;
+
+// ===== HELPERS =====
+const $=id=>document.getElementById(id);
+const td=()=>new Date().toDateString();
+const LS={g:(k)=>localStorage.getItem(k),s:(k,v)=>localStorage.setItem(k,v),r:(k)=>localStorage.removeItem(k)};
+
+function toast(msg){const t=$('toastEl');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function vib(){if(navigator.vibrate)navigator.vibrate(15);}
+
+function openModal(id){$(id).classList.add('on');}
+function closeModal(id){$(id).classList.remove('on');}
+
+// Modal close on overlay click
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('on');});
+
+// ===== NAVIGATION =====
+function go(s,el){
+    document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));
+    $('s-'+s).classList.add('on');
+    document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+    if(el)el.classList.add('on');
+    window.scrollTo(0,0);
+    if(s==='prog')updateProg();
+    if(s==='gym')initGym();
+}
+
+// ===== HEADER =====
+function updateHdr(){
+    const n=new Date();
+    $('hDate').textContent=n.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+    $('hDay').textContent=D[n.getDay()];
+    $('hMuscle').textContent=MM[n.getDay()];
+    const jee=new Date(2027,0,20);
+    $('hJEE').textContent=Math.ceil((jee-n)/(864e5));
+}
+
+// ===== QUOTE =====
+function loadQ(){const q=Q[Math.floor(Math.random()*Q.length)];$('hQuote').textContent=`"${q.t}"`;$('hQA').textContent=`— ${q.a}`;}
+
+// ===== WATER =====
+function initW(){
+    const r=$('waterR');r.innerHTML='';
+    const s=parseInt(LS.g('w_'+td())||'0');
+    for(let i=0;i<8;i++){
+        const d=document.createElement('div');
+        d.className='wdrop'+(i<s?' on':'');
+        d.textContent='💧';
+        d.onclick=()=>togW(i);
+        r.appendChild(d);
+    }
+    $('wCnt').textContent=s;
+}
+
+function togW(i){
+    const ds=document.querySelectorAll('.wdrop');
+    let c=0;ds.forEach(d=>{if(d.classList.contains('on'))c++;});
+    let n=i<c?i:i+1;
+    ds.forEach((d,j)=>{if(j<n)d.classList.add('on');else d.classList.remove('on');});
+    LS.s('w_'+td(),n);$('wCnt').textContent=n;vib();
+}
+
+// ===== TASKS =====
+const mTasks=[
+    {t:'5:00',n:'Wake Up ⏰',d:'Fresh up',dur:'15m',k:'wake'},
+    {t:'5:15',n:'Meditation 🧘',d:'Deep breathing',dur:'15m',k:'med'},
+    {t:'5:30',n:'Revision 📖',d:'Formula review',dur:'30m',k:'rev'},
+    {t:'6:00',n:'GYM 🏋️',d:'Workout',dur:'1h15',k:'gym'},
+    {t:'7:15',n:'Shower 🚿',d:'Post workout',dur:'15m',k:'shr'},
+    {t:'7:30',n:'Breakfast 🍳',d:'Eggs+Oats+Banana+Milk',dur:'30m',k:'bkf'}
+];
+
+const sTasks=[
+    {t:'8:00',n:'HC Verma 📘',d:'Physics concepts',dur:'2h',k:'hcv',tg:'p'},
+    {t:'10:00',n:'Break ☕',d:'Walk + Eyes rest',dur:'15m',k:'b1'},
+    {t:'10:15',n:'MS Chauhan 📗',d:'Organic Chemistry',dur:'2h',k:'msc',tg:'c'},
+    {t:'12:15',n:'Lunch 🍱',d:'Nutritious meal',dur:'45m',k:'lun'},
+    {t:'1:00',n:'N Avasthi 📕',d:'Physical Chemistry',dur:'2h',k:'nav',tg:'c'},
+    {t:'3:00',n:'Break ☕',d:'Snack + Air',dur:'15m',k:'b2'},
+    {t:'3:15',n:'Class Notes 📒',d:'Prayas notes',dur:'2h',k:'cn',tg:'m'}
+];
+
+const eTasks=[
+    {t:'5:15',n:'Snack 🍵',d:'Tea + Light snack',dur:'15m',k:'snk'},
+    {t:'5:30',n:'DPP 📝',d:'All subjects',dur:'2h',k:'dpp',tg:'p'},
+    {t:'7:30',n:'Dinner 🍽️',d:'Balanced meal',dur:'45m',k:'din'},
+    {t:'8:15',n:'Maths 📐',d:'JEE problems',dur:'2h',k:'mat',tg:'m'},
+    {t:'10:15',n:'Review 📋',d:'Plan tomorrow',dur:'30m',k:'rvw'},
+    {t:'11:00',n:'Sleep 😴',d:'6+ hours!',dur:'6h',k:'slp'}
+];
+
+function renderT(tasks,cid){
+    const c=$(cid);c.innerHTML='';
+    tasks.forEach(t=>{
+        const k='t_'+td()+'_'+t.k;
+        const on=LS.g(k)==='1';
+        const tgH=t.tg?`<span class="tag tag-${t.tg}">${t.tg==='p'?'Physics':t.tg==='c'?'Chemistry':'Maths'}</span>`:'';
+        c.innerHTML+=`<div class="task ${on?'done':''}"><div class="tchk ${on?'on':''}" onclick="togT('${t.k}',this)">${on?'✓':''}</div><div class="tinfo"><div class="ttime">${t.t} ${tgH}</div><div class="tname">${t.n}</div><div class="tdesc">${t.d}</div></div><div class="tdur">${t.dur}</div></div>`;
+    });
+}
+
+function togT(k,el){
+    const key='t_'+td()+'_'+k;
+    const on=LS.g(key)==='1';
+    LS.s(key,on?'0':'1');
+    if(!on){el.classList.add('on');el.textContent='✓';el.parentElement.classList.add('done');}
+    else{el.classList.remove('on');el.textContent='';el.parentElement.classList.remove('done');}
+    updStats();vib();
+}
+
+function updStats(){
+    const all=[...mTasks,...sTasks,...eTasks];
+    let done=0;
+    all.forEach(t=>{if(LS.g('t_'+td()+'_'+t.k)==='1')done++;});
+    $('hTasks').textContent=done+'/'+all.length;
+    const sk=['hcv','msc','nav','cn','dpp','mat','rev'];
+    let sh=0;sk.forEach(k=>{if(LS.g('t_'+td()+'_'+k)==='1')sh+=2;});
+    $('hStudy').textContent=sh+'h';
+}
+
+// ===== PROBLEMS =====
+function adjProb(d){probCnt=Math.max(0,probCnt+d);$('probV').textContent=probCnt;$('hProbs').textContent=probCnt;LS.s('p_'+td(),probCnt);vib();}
+
+// ===== SAVE/RESET =====
+function saveDay(){
+    LS.s('n_'+td(),$('dNotes').value);
+    LS.s('p_'+td(),probCnt);
+    updStreak();toast('✅ Saved!');
+}
+
+function resetDay(){
+    if(!confirm('Reset today?'))return;
+    [...mTasks,...sTasks,...eTasks].forEach(t=>LS.r('t_'+td()+'_'+t.k));
+    LS.r('n_'+td());LS.r('p_'+td());LS.r('w_'+td());
+    probCnt=0;$('probV').textContent=0;$('dNotes').value='';
+    renderT(mTasks,'mornC');renderT(sTasks,'studyC');renderT(eTasks,'eveC');
+    initW();updStats();toast('🔄 Reset!');
+}
+
+function updStreak(){
+    let s=parseInt(LS.g('streak')||'0');
+    const last=LS.g('lastSD');const t=td();
+    if(last!==t){
+        const y=new Date();y.setDate(y.getDate()-1);
+        s=last===y.toDateString()?s+1:1;
+        LS.s('lastSD',t);LS.s('streak',s);
+    }
+    $('hStreak').textContent=s;
+}
+
+// ===== CHAPTERS =====
+function showBP(p,btn){
+    document.querySelectorAll('.bpan').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.btab').forEach(x=>x.classList.remove('on'));
+    $('bp-'+p).classList.add('on');btn.classList.add('on');
+}
+
+function renderCh(chs,cid,pre,pid){
+    const c=$(cid);c.innerHTML='';let dn=0;
+    const sts=['ns','ip','dn','rv'];
+    const lbs={ns:'Not Started',ip:'In Progress',dn:'✅ Done',rv:'🔄 Revision'};
+    chs.forEach((ch,i)=>{
+        const k=pre+'_'+i;const st=LS.g(k)||'ns';
+        if(st==='dn')dn++;
+        c.innerHTML+=`<div class="ch"><span class="chnum">${i+1}</span><span class="chname">${ch}</span><span class="chst ${st}" onclick="cycCh('${pre}',${i},this)">${lbs[st]}</span></div>`;
+    });
+    if(pid)$(pid).textContent=dn+'/'+chs.length;
+}
+
+function cycCh(pre,i,el){
+    const k=pre+'_'+i;
+    const sts=['ns','ip','dn','rv'];
+    const lbs={ns:'Not Started',ip:'In Progress',dn:'✅ Done',rv:'🔄 Revision'};
+    let cur=LS.g(k)||'ns';
+    let nx=sts[(sts.indexOf(cur)+1)%4];
+    LS.s(k,nx);el.className='chst '+nx;el.textContent=lbs[nx];
+    updBkCnt();vib();
+}
+
+function updBkCnt(){
+    let h=0,m=0,n=0;
+    HCV.forEach((_,i)=>{if(LS.g('hcv_'+i)==='dn')h++;});
+    MSC.forEach((_,i)=>{if(LS.g('msc_'+i)==='dn')m++;});
+    NAV.forEach((_,i)=>{if(LS.g('nav_'+i)==='dn')n++;});
+    $('hcvP').textContent=h+'/'+HCV.length;
+    $('mscP').textContent=m+'/'+MSC.length;
+    $('navP').textContent=n+'/'+NAV.length;
+}
+
+function renderDPP(){
+    const c=$('dppL');c.innerHTML='';
+    for(let i=0;i<30;i++){
+        const dt=new Date(2026,6,1+i);
+        const ds=dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+        const dk='dpp_'+dt.toDateString();
+        const p=LS.g(dk+'_p')==='1',ch=LS.g(dk+'_c')==='1',ma=LS.g(dk+'_m')==='1';
+        c.innerHTML+=`<div class="dppr"><span class="dppd">${ds}</span><div class="dpps"><div class="dppc p${p?' on':''}" onclick="togDPP('${dk}_p',this)">P</div><div class="dppc c${ch?' on':''}" onclick="togDPP('${dk}_c',this)">C</div><div class="dppc m${ma?' on':''}" onclick="togDPP('${dk}_m',this)">M</div></div><input type="number" class="dppi" placeholder="%" value="${LS.g(dk+'_s')||''}" onchange="LS.s('${dk}_s',this.value)"></div>`;
+    }
+}
+
+function togDPP(k,el){const on=LS.g(k)==='1';LS.s(k,on?'0':'1');el.classList.toggle('on');vib();}
+
+// ===== GYM =====
+function initGym(){
+    const dow=new Date().getDay();
+    const gi=dow===0?6:dow-1;
+    const tb=$('gymTabs');tb.innerHTML='';
+    const labels=['Mon💪','Tue🔙','Wed💪','Thu🎯','Fri🏔️','Sat🦵','Sun😴'];
+    labels.forEach((l,i)=>{
+        tb.innerHTML+=`<button class="gtab${i===gi?' on':''}" onclick="showGD(${i},this)">${l}</button>`;
+    });
+    showGDInner(gi);
+}
+
+function showGD(i,btn){
+    document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));
+    btn.classList.add('on');showGDInner(i);
+}
+
+function showGDInner(i){
+    const c=$('gymC');const d=GYM[i];
+    if(i===6){c.innerHTML=`<div style="text-align:center;padding:30px"><div style="font-size:2.5rem;margin-bottom:10px">😴</div><h3 style="color:var(--success);margin-bottom:8px">REST DAY</h3><p style="color:var(--muted);font-size:0.8rem">Light stretching, walking. Extra study!</p></div>`;return;}
+    let h=`<div class="crd-title" style="color:var(--danger)">🏋️ ${d.n}</div>`;
+    d.ex.forEach((ex,j)=>{
+        const k='g_'+i+'_'+j;
+        const sets=LS.g(k+'_s')||'',reps=LS.g(k+'_r')||'',wt=LS.g(k+'_w')||'',dn=LS.g(k+'_d')==='1';
+        h+=`<div class="exrow"><div class="exnum">${j+1}</div><div class="exname">${ex}</div><input class="exinp" placeholder="Sets" value="${sets}" onchange="LS.s('${k}_s',this.value)"><input class="exinp" placeholder="Reps" value="${reps}" onchange="LS.s('${k}_r',this.value)"><input class="exinp" placeholder="Kg" value="${wt}" onchange="LS.s('${k}_w',this.value)"><div class="tchk${dn?' on':''}" onclick="togGE('${k}_d',this)">${dn?'✓':''}</div></div>`;
+    });
+    c.innerHTML=h;
+}
+
+function togGE(k,el){const on=LS.g(k)==='1';LS.s(k,on?'0':'1');if(!on){el.classList.add('on');el.textContent='✓';}else{el.classList.remove('on');el.textContent='';}vib();}
+
+function saveGym(){let t=parseInt(LS.g('gymS')||'0');t++;LS.s('gymS',t);$('hGym').textContent=t;toast('🏋️ Gym saved!');}
+
+// ===== LECTURES =====
+function initLec(){
+    const tb=$('lecTabs');tb.innerHTML='';
+    ['Jul','Aug','Sep','Oct','Nov','Dec'].forEach((m,i)=>{
+        tb.innerHTML+=`<button class="mtab${i===0?' on':''}" onclick="showLM(${6+i},this)">${m}</button>`;
+    });
+    renderLec(6);
+}
+
+function showLM(m,btn){document.querySelectorAll('#lecTabs .mtab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');renderLec(m);}
+
+function renderLec(mo){
+    const c=$('lecL');c.innerHTML='';
+    const yr=2026,dim=new Date(yr,mo+1,0).getDate();
+    const subs=['physics','chemistry','maths'];
+    const sCol={physics:'tag-p',chemistry:'tag-c',maths:'tag-m'};
+    const sEm={physics:'⚛️',chemistry:'🧪',maths:'📐'};
+    let li={physics:0,chemistry:0,maths:0};
+    const off=mo-6;
+    li.physics=off*9;li.chemistry=off*8;li.maths=off*9;
+    let total=0,done=0;
+
+    for(let d=1;d<=dim;d++){
+        const dt=new Date(yr,mo,d);const dow=dt.getDay();const dn=D[dow].substring(0,3);
+        if(dow===0){
+            const k='l_'+yr+'_'+mo+'_'+d+'_rev';const st=LS.g(k)||'p';
+            total++;if(st==='d')done++;
+            c.innerHTML+=`<div class="lec" style="border-left:3px solid var(--success)"><div class="ldate"><div class="ld">${d}</div><div class="ln">${dn}</div></div><div class="linfo"><div class="ltopic">📖 Weekly Revision</div><div><span class="tag" style="background:rgba(0,184,148,0.12);color:var(--success)">Revision</span></div></div><div class="lstatus ${st==='d'?'d':'p'}" onclick="togL('${k}',this)">${st==='d'?'✅':'⬜'}</div></div>`;
+            continue;
+        }
+        const st2=[];
+        if(dow%3===1)st2.push('physics','chemistry');
+        else if(dow%3===2)st2.push('chemistry','maths');
+        else st2.push('maths','physics');
+
+        st2.forEach(sub=>{
+            const tops=LT[sub];const idx=li[sub];
+            if(idx<tops.length){
+                const top=tops[idx];const k='l_'+yr+'_'+mo+'_'+d+'_'+sub;
+                const st=LS.g(k)||'p';total++;if(st==='d')done++;
+                c.innerHTML+=`<div class="lec"><div class="ldate"><div class="ld">${d}</div><div class="ln">${dn}</div></div><div class="linfo"><div class="ltopic">${top}</div><div><span class="tag ${sCol[sub]}">${sEm[sub]} ${sub}</span></div></div><div class="lstatus ${st==='d'?'d':'p'}" onclick="togL('${k}',this)">${st==='d'?'✅':'⬜'}</div></div>`;
+                li[sub]++;
+            }
+        });
+    }
+    $('lT').textContent=total;$('lD').textContent=done;$('lP').textContent=total-done;
+    $('lPc').textContent=total?Math.round(done/total*100)+'%':'0%';
+    $('hLecs').textContent=done;
+}
+
+function togL(k,el){
+    const cur=LS.g(k);const nx=cur==='d'?'p':'d';LS.s(k,nx);
+    el.className='lstatus '+(nx==='d'?'d':'p');el.textContent=nx==='d'?'✅':'⬜';
+
+    let t=parseInt($('lT').textContent),d=parseInt($('lD').textContent);
+    d=nx==='d'?d+1:d-1;
+    $('lD').textContent=d;$('lP').textContent=t-d;$('lPc').textContent=Math.round(d/t*100)+'%';
+    $('hLecs').textContent=d;vib();
+}
+
+// ===== CALENDAR =====
+function initCal(){
+    const tb=$('calTabs');tb.innerHTML='';
+    ['Jul','Aug','Sep','Oct','Nov','Dec'].forEach((m,i)=>{
+        tb.innerHTML+=`<button class="mtab${i===0?' on':''}" onclick="showCM(${6+i},this)">${m}</button>`;
+    });
+    renderCal(6);
+}
+
+function showCM(m,btn){document.querySelectorAll('#calTabs .mtab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');renderCal(m);}
+
+function renderCal(mo){
+    const b=$('calB');b.innerHTML='';
+    const yr=2026,fd=new Date(yr,mo,1).getDay(),dim=new Date(yr,mo+1,0).getDate();
+    const now=new Date();
+    for(let i=0;i<fd;i++)b.innerHTML+='<div class="cday empty"></div>';
+    for(let d=1;d<=dim;d++){
+        const dt=new Date(yr,mo,d);
+        const isT=dt.toDateString()===now.toDateString();
+        const k='c_'+yr+'_'+mo+'_'+d;const st=LS.g(k)||'';
+        let cls='cday';
+        if(isT)cls+=' today';
+        if(st==='comp')cls+=' comp';else if(st==='part')cls+=' part';
+        const ci=st==='comp'?'✅':st==='part'?'⚡':'';
+        b.innerHTML+=`<div class="${cls}" onclick="togCal(${yr},${mo},${d})"><div>${d}</div><div class="ci">${ci}</div></div>`;
+    }
+}
+
+function togCal(y,m,d){
+    const k='c_'+y+'_'+m+'_'+d;const cur=LS.g(k)||'';
+    const nx=cur===''?'part':cur==='part'?'comp':'';
+    LS.s(k,nx);renderCal(m);vib();
+}
+
+// ===== TIMER =====
+function timerStart(){
+    if(tInt)return;
+    tInt=setInterval(()=>{
+        if(isCd){tSec--;if(tSec<=0){clearInterval(tInt);tInt=null;tSec=0;logSess();alert('⏰ Time up!');}}
+        else tSec++;
+        updTDisp();
+    },1000);
+}
+
+function timerPause(){clearInterval(tInt);tInt=null;}
+function timerStop(){timerPause();if(tSec>30)logSess();tSec=0;isCd=false;updTDisp();}
+function timerSet(m){timerPause();tSec=m*60;isCd=true;updTDisp();}
+
+function updTDisp(){
+    const h=Math.floor(tSec/3600),m=Math.floor((tSec%3600)/60),s=tSec%60;
+    $('tDisp').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+function logSess(){
+    sessCnt++;
+    const sub=$('tSub').value||'Study';
+    const mins=Math.floor(tSec/60);
+    const tm=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    const c=$('sessL');
+    if(sessCnt===1)c.innerHTML='';
+    c.innerHTML+=`<div class="sess"><div class="snum">#${sessCnt}</div><div class="sinfo"><div class="ssub">${sub}</div><div class="stm">${tm}</div></div><div class="sdur">${mins}m</div></div>`;
+
+    let tot=parseInt(LS.g('tm_'+td())||'0');tot+=mins;LS.s('tm_'+td(),tot);
+    $('tTotal').textContent=Math.floor(tot/60)+'h '+tot%60+'m';
+    toast('📖 '+mins+'m logged!');
+}
+
+// ===== PROGRESS =====
+function updateProg(){
+    const pg=$('progGrid');pg.innerHTML='';
+    const circ=2*Math.PI*35;
+    const items=[
+        {n:'📘 HC Verma',pre:'hcv',arr:HCV,col:'var(--physics)'},
+        {n:'📗 MS Chauhan',pre:'msc',arr:MSC,col:'var(--chem)'},
+        {n:'📕 N Avasthi',pre:'nav',arr:NAV,col:'var(--danger)'},
+        {n:'🎥 Lectures',pre:null,col:'var(--accent)',custom:true},
+        {n:'🏋️ Gym',pre:null,col:'var(--danger)',gym:true},
+        {n:'📝 DPP',pre:null,col:'var(--primary)',dpp:true}
+    ];
+
+    items.forEach(item=>{
+        let pct=0,lbl='0/0';
+        if(item.arr){
+            let dn=0;item.arr.forEach((_,i)=>{if(LS.g(item.pre+'_'+i)==='dn')dn++;});
+            pct=Math.round(dn/item.arr.length*100);lbl=dn+'/'+item.arr.length;
+        }else if(item.custom){
+            const d=parseInt($('lD')?.textContent||'0'),t=parseInt($('lT')?.textContent||'1');
+            pct=t?Math.round(d/t*100):0;lbl=d+'/'+t;
+        }else if(item.gym){
+            const gs=parseInt(LS.g('gymS')||'0');pct=Math.min(Math.round(gs/156*100),100);lbl=gs+'/156';
+        }else if(item.dpp){pct=0;lbl='—';}
+
+        const offset=circ-(circ*pct/100);
+        pg.innerHTML+=`<div class="pcard"><h4 style="color:${item.col}">${item.n}</h4><div class="pring"><svg width="80" height="80"><circle class="rbg" cx="40" cy="40" r="35"></circle><circle class="rfill" cx="40" cy="40" r="35" stroke="${item.col}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle></svg><div class="pcenter" style="color:${item.col}">${pct}%</div></div><div class="plbl">${lbl}</div></div>`;
+    });
+
+    // Bar chart
+    const bc=$('barC');bc.innerHTML='';
+    const dls=['M','T','W','T','F','S','S'];
+    const cols=['var(--physics)','var(--chem)','var(--danger)','var(--accent)','var(--primary)','var(--secondary)','var(--muted)'];
+    dls.forEach((l,i)=>{
+        const h=Math.floor(Math.random()*10+2);
+        bc.innerHTML+=`<div class="barw"><div class="barv" style="color:${cols[i]}">${h}h</div><div class="bar" style="background:${cols[i]};height:${Math.min(h*10,100)}px"></div><div class="barl">${l}</div></div>`;
+    });
+}
+
+// ===== QUICK ADD =====
+function saveQA(){
+    const t=$('qaT').value,s=$('qaS').value,d=$('qaD').value,v=$('qaV').value;
+    LS.s('qa_'+Date.now(),JSON.stringify({t,s,d,v}));
+    if(t==='problem'){probCnt+=parseInt(v||0);$('probV').textContent=probCnt;$('hProbs').textContent=probCnt;}
+    closeModal('qaM');$('qaD').value='';$('qaV').value='';toast('⚡ Saved!');
+}
+
+// ===== INSTALL =====
+let deferP;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferP=e;});
+
+function doInstall(){
+    if(deferP){deferP.prompt();deferP.userChoice.then(c=>{if(c.outcome==='accepted')toast('🎉 Installed!');deferP=null;});}
+    else alert('📱 How to install:\n\n📌 iPhone/iPad:\n1. Open in Safari\n2. Tap Share button (□↑)\n3. Scroll down\n4. Tap "Add to Home Screen"\n5. Tap "Add"\n\n📌 Android:\n1. Open in Chrome\n2. Tap ⋮ (3 dots) menu\n3. Tap "Add to Home Screen"\n4. Tap "Add"\n\n📌 Desktop Chrome:\n1. Click install icon in URL bar\n2. Click "Install"');
+}
+
+// ===== GENERATE ICON =====
+function genIcon(){
+    const canvas=document.createElement('canvas');
+    canvas.width=180;canvas.height=180;
+    const ctx=canvas.getContext('2d');
+
+    // Background
+    const grad=ctx.createLinearGradient(0,0,180,180);
+    grad.addColorStop(0,'#6c5ce7');grad.addColorStop(1,'#00cec9');
+    ctx.fillStyle=grad;
+
+    // Rounded rect
+    const r=36;
+    ctx.beginPath();
+    ctx.moveTo(r,0);ctx.lineTo(180-r,0);ctx.quadraticCurveTo(180,0,180,r);
+    ctx.lineTo(180,180-r);ctx.quadraticCurveTo(180,180,180-r,180);
+    ctx.lineTo(r,180);ctx.quadraticCurveTo(0,180,0,180-r);
+    ctx.lineTo(0,r);ctx.quadraticCurveTo(0,0,r,0);
+    ctx.closePath();ctx.fill();
+
+    // Text
+    ctx.font='bold 90px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#ffffff';ctx.fillText('🎯',90,90);
+
+    // JEE text
+    ctx.font='bold 28px Arial';ctx.fillStyle='#ffffff';
+    ctx.fillText('JEE',90,148);
+
+    const url=canvas.toDataURL('image/png');
+    $('appIcon').href=url;
+    $('favicon').href=url;
+}
+
+// ===== INIT =====
+function init(){
+    genIcon();
+    updateHdr();
+    loadQ();
+    initW();
+    updStreak();
+
+    // Load saved
+    probCnt=parseInt(LS.g('p_'+td())||'0');
+    $('probV').textContent=probCnt;$('hProbs').textContent=probCnt;
+    $('hGym').textContent=LS.g('gymS')||'0';
+
+    const sn=LS.g('n_'+td());if(sn)$('dNotes').value=sn;
+
+    const tmT=parseInt(LS.g('tm_'+td())||'0');
+    $('tTotal').textContent=Math.floor(tmT/60)+'h '+tmT%60+'m';
+
+    // Render
+    renderT(mTasks,'mornC');renderT(sTasks,'studyC');renderT(eTasks,'eveC');
+    updStats();
+
+    renderCh(HCV,'hcvL','hcv','hcvP');
+    renderCh(MSC,'mscL','msc','mscP');
+    renderCh(NAV,'navL','nav','navP');
+    renderDPP();
+
+    initLec();
+    initCal();
+
+    setInterval(updateHdr,30000);
+    setInterval(loadQ,30000);
+}
+
+document.addEventListener('DOMContentLoaded',init);
+
+// ===== SERVICE WORKER & MANIFEST (tiiny.site compatible) =====
+try {
+    // Manifest via blob (works on most hosts)
+    const iconSrc = (typeof $ === 'function' && $('appIcon') && $('appIcon').href) ||
+        "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127919;</text></svg>";
+
+    const manifest = {
+        name: "JEE Warrior - Daily Routine Tracker",
+        short_name: "JEE Warrior",
+        description: "Complete JEE preparation tracker with study, gym, lectures & more",
+        start_url: location.href,
+        scope: location.href,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#05051a",
+        theme_color: "#0a0a2e",
+        categories: ["education", "productivity"],
+        icons: [
+            { src: iconSrc, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: iconSrc, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+    };
+
+    const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const mUrl = URL.createObjectURL(mBlob);
+    let mLink = document.querySelector('link[rel="manifest"]');
+    if (!mLink) { mLink = document.createElement('link'); mLink.rel = 'manifest'; document.head.appendChild(mLink); }
+    mLink.href = mUrl;
+} catch(e) { /* manifest not supported on this host */ }
+
+// Service Worker — blob: URL method, skipped silently if host blocks it
+try {
+    if ('serviceWorker' in navigator) {
+        const swContent = [
+            "const CACHE='jee-v2';",
+            "const URLS=['/'];",
+            "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS)).then(()=>self.skipWaiting()));});",
+            "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});",
+            "self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)).catch(()=>new Response('<h1>Offline</h1>',{headers:{'Content-Type':'text/html'}})));});"
+        ].join('\n');
+        const blob = new Blob([swContent], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => { /* blocked on tiiny.site - OK */ });
+    }
+} catch(e) { /* service worker not supported */ }
+</script>
+</body>
+</html>
